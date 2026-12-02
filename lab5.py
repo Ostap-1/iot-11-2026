@@ -6,9 +6,6 @@ class Candidate:
         self._name = name
         self._votes = votes
 
-    def __del__(self):
-        print(f"Кандидата {self._name} видалено")
-
     def get_name(self):
         return self._name
 
@@ -30,9 +27,6 @@ class Elections:
     def __init__(self):
         self._candidates = []
 
-    def __del__(self):
-        print("Вибори видалено")
-
     def set_candidates(self, candidates):
         self._candidates = list(candidates)
 
@@ -46,7 +40,12 @@ class Elections:
         return sum(c.get_votes() for c in self._candidates)
 
     def winner(self):
-        return max(self._candidates, key=lambda c: c.get_votes(), default=None)
+        if not self._candidates:
+            return None
+
+        max_votes = max(c.get_votes() for c in self._candidates)
+        winners = [c for c in self._candidates if c.get_votes() == max_votes]
+        return winners[0] if len(winners) == 1 else None
 
     def show(self):
         total = self.get_total()
@@ -58,7 +57,12 @@ def main():
     elections = Elections()
 
     for i in range(CANDIDATES_COUNT):
-        name = input(f"Прізвище кандидата {i + 1}: ")
+        while True:
+            name = input(f"Прізвище кандидата {i + 1}: ").strip()
+            if name:
+                break
+            print("Ім'я кандидата не може бути порожнім")
+
         while True:
             try:
                 votes = int(input("Кількість голосів: "))
@@ -71,7 +75,11 @@ def main():
 
     print()
     elections.show()
-    print("Переможець:", elections.winner().get_name())
+    winner = elections.winner()
+    if winner is None:
+        print("Переможця не визначено")
+    else:
+        print("Переможець:", winner.get_name())
 
     elections2 = Elections()
     elections2.set_candidates(
